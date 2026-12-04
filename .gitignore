@@ -1,0 +1,8 @@
+# Build Output
+out/
+
+# Operating System Files
+.DS_Store
+
+# Private personal data (phone number etc.)
+.env

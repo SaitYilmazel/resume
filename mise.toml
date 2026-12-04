@@ -1,0 +1,46 @@
+[settings]
+lockfile = true
+
+[env]
+TYPST_FONT_PATHS = "{{config_root}}/fonts"
+TYPST_INPUT = "main.typ"
+TYPST_OUTPUT = "out/main.pdf"
+TYPST_INPUT_TR = "main-tr.typ"
+TYPST_OUTPUT_TR = "out/main-tr.pdf"
+_.file = { path = ".env", redact = true }
+
+[tools]
+typst = "0.15.0"
+typstyle = "0.14.4"
+tinymist = "0.15.0"
+
+# RESUME_PHONE is read from the git-ignored .env file (see .env.example).
+# When it is missing (e.g. in CI), the PDF shows "[redacted]" instead.
+
+[tasks.build]
+description = "Build the English and Turkish PDFs"
+run = [
+  "mkdir -p $(dirname $TYPST_OUTPUT)",
+  "typst compile --input phone=\"${RESUME_PHONE:-}\" $TYPST_INPUT $TYPST_OUTPUT",
+  "typst compile --input phone=\"${RESUME_PHONE:-}\" $TYPST_INPUT_TR $TYPST_OUTPUT_TR",
+]
+
+[tasks.watch]
+description = "Watch and rebuild the English PDF"
+run = "mkdir -p $(dirname $TYPST_OUTPUT) && typst watch --input phone=\"${RESUME_PHONE:-}\" $TYPST_INPUT $TYPST_OUTPUT"
+
+[tasks."watch:tr"]
+description = "Watch and rebuild the Turkish PDF"
+run = "mkdir -p $(dirname $TYPST_OUTPUT_TR) && typst watch --input phone=\"${RESUME_PHONE:-}\" $TYPST_INPUT_TR $TYPST_OUTPUT_TR"
+
+[tasks.clean]
+run = "rm -rf $(dirname $TYPST_OUTPUT)"
+
+[tasks.format]
+run = "typstyle --inplace ."
+
+[tasks."check:format"]
+run = "typstyle --check ."
+
+[tasks."check:lint"]
+run = 'find . -type f -name "*.typ" -not -path "./out/*" -exec tinymist lint --root . {} \;'
